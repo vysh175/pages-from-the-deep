@@ -134,7 +134,10 @@ header div{display:flex;gap:8px}
 </style>
 <section id="year" role="dialog" aria-label="The year" hidden>
   <header><h2>The dive of 2027</h2><button id="yclose">Close</button></header>
-  <div class="band" id="sum"><h3 id="count"></h3><p id="growth"></p><div id="mix"></div><div id="mixkey"></div><div class="row" style="margin:0"><button id="copy">Copy my whole journal</button><button id="bsave">Save a backup</button><button id="bload">Restore a backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div><label for="myname" style="display:grid;gap:6px;max-width:320px">What should the animals call you?<input id="myname" autocomplete="given-name" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px"></label><p id="bnote" role="status">Your writing stays on this device. Save a backup to iCloud Drive now and then. Restoring it on your other device copies your pages across, and the newest version of each page wins.</p></div>
+  <div class="band" id="sum"><h3 id="count"></h3><p id="growth"></p><div id="mix"></div><div id="mixkey"></div><div class="row" style="margin:0"><button id="copy">Copy my whole journal</button><button id="bsave">Save a backup</button><button id="bload">Restore a backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div><label for="myname" style="display:grid;gap:6px;max-width:320px">What should the animals call you?<input id="myname" autocomplete="given-name" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px"></label><p id="bnote" role="status"></p>
+  <section id="acc"><h4 id="atitle">One journal on every device</h4><p id="astat" role="status"></p>
+  <form id="aform"><label>Email<input id="aemail" type="email" autocomplete="username" required></label><label>Password<input id="apass" type="password" autocomplete="current-password" minlength="12" required></label><div class="row" style="margin:0"><button id="ain" type="submit">Sign in</button><button id="anew" type="button">Create my account</button></div><p>Use at least 12 characters and save it in your Passwords app. Nobody can reset it, because nobody else can unlock your pages.</p></form>
+  <div class="row" style="margin:0" id="aon"><button id="anow">Sync now</button><button id="aout">Sign out</button></div></section></div>
   <div id="bands"></div>
 </section>
 
@@ -252,6 +255,9 @@ header div{display:flex;gap:8px}
 @media(min-width:900px),(min-width:640px) and (max-height:520px){#sheet,#morn{top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px))}}
 @media(min-width:900px){#sheet,#morn{top:24px;right:24px}}
 </style>
+<style>#acc{display:grid;gap:10px;max-width:420px;background:#d6efe9;border-radius:22px;padding:18px}#acc h4{font:400 21px/1.2 "Young Serif",Georgia,serif;margin:0}#acc form{display:grid;gap:10px;margin:0}#acc label{display:grid;gap:4px}#acc input{min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px;width:100%}#acc form p{font-size:14px}#acc button:disabled{opacity:.5}</style>
+<script src="sync-config.js"></script>
+<script src="sync.js"></script>
 <script src="prompts.js"></script>
 <script src="path.js"></script>
 <script src="creatures.js"></script>
@@ -280,6 +286,8 @@ let store=LS.get('bloop-entries',{}), pending=LS.get('bloop-pending',[]), col=nu
 const keep=()=>{LS.set('bloop-entries',store);LS.set('bloop-pending',pending)};
 const has=e=>!!e&&(!!e.text||!!e.act||!!e.mood), total=()=>DAYS.filter(x=>has(store[x.id])).length;
 let chain=Promise.resolve();
+// first sign-in on a second device: if both wrote on the same day, keep both
+const joinText=(a,b)=>{const x=(a.text||'').trim(),y=(b.text||'').trim();if(!x||!y||x===y)return a;const [o,n]=(a.saved||0)<(b.saved||0)?[x,y]:[y,x];return {...b,...a,text:n.includes(o)?n:o.includes(n)?o:o+'\n\n'+n,saved:Date.now()}};
 function push(id){const e=store[id];if(!col||!synced||!e)return;
  chain=chain.then(()=>col.doc(id).set(e)).then(()=>{if(store[id]===e){pending=pending.filter(x=>x!==id);keep()}note()}).catch(()=>note('Saved on this device. It will sync when the connection is back.'))}
 function put(id,patch){store={...store,[id]:{text:'',mood:0,act:false,...store[id],...patch,saved:Date.now()}};if(!pending.includes(id))pending.push(id);keep();push(id);if(!col)note('Saved on this device.')}
@@ -287,9 +295,9 @@ const note=(t='')=>{$('note').textContent=t};
 (async()=>{try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=await user?.id();if(!db||!uid)return;
  col=db.collection('data/users/'+uid);plisten(db,uid);
  col.limit(1000).onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());
-  const fresh=!s.metadata.fromCache;
+  const fresh=!s.metadata.fromCache;if(fresh&&LS.get('sync-merge-pages',false)){store={...store};for(const id in r)if(store[id]){store[id]=joinText(store[id],r[id]);if(!pending.includes(id))pending.push(id)}LS.set('sync-merge-pages',null)}
   if(fresh){pending=pending.filter(id=>store[id]&&(!r[id]||(r[id].saved||0)<store[id].saved));
-   const next={...r};pending.forEach(id=>next[id]=store[id]);store=next;const first=!synced;synced=true;keep();if(first)[...pending].forEach(push)}
+   const next={...r};pending.forEach(id=>next[id]=store[id]);store=next;const first=!synced;synced=true;keep();[...pending].forEach(push)}
   else store={...store,...Object.fromEntries(Object.entries(r).filter(([id,e])=>!store[id]||(store[id].saved||0)<(e.saved||0)))};
   paintDay();if(!$('year').hidden)paintYear()},()=>{col=null;note('Saving on this device only right now.')})}catch{}})();
 
@@ -345,9 +353,8 @@ $('text').oninput=()=>{draft()};
 $('moods').onchange=e=>{mood=+e.target.value;draft()};
 $('stuck').onclick=()=>{$('nudge').hidden=false;$('nudge').textContent=lines(DEEPER)[deep++%10];};
 $('close').onclick=()=>{const t=$('text').value.trim();closeSheet();say(t?'I kept it exactly as you left it.':'No pressure. The page isn\'t going anywhere.')};
-$('wipe').onclick=async()=>{if($('wipe').textContent==='Erase'){$('wipe').textContent='Really erase?';return}
- const id=sheetId;try{if(col)await col.doc(id).delete()}catch{$('nudge').hidden=false;$('nudge').textContent='Couldn\'t erase it just now. Try again in a moment.';return}
- const s={...store};delete s[id];store=s;pending=pending.filter(x=>x!==id);keep();$('text').value='';mood=0;closeSheet();say('Gone. Dissolved into the sea.')};
+$('wipe').onclick=()=>{if($('wipe').textContent==='Erase'){$('wipe').textContent='Really erase?';return}
+ put(sheetId,{text:'',mood:0,act:false});$('text').value='';mood=0;closeSheet();say('Gone. Dissolved into the sea.')};
 $('save').onclick=()=>{const t=$('text').value.trim();if(!t&&!mood){$('nudge').hidden=false;$('nudge').textContent='One word is enough. Or just pick the water.';return}
  const m=mood,before=total();put(sheetId,{text:t,mood:m});closeSheet();
  const after=total();pearl=still?null:{t:0,c:MOODS[(m||3)-1][1]};say('Ooh. For us?');
@@ -379,7 +386,7 @@ const pkeep=()=>{LS.set('sea-path',P);LS.set('sea-path-pending',Pp)};
 function ppush(id){const e=P[id];if(!pcol||!psync||!e)return;pchain=pchain.then(()=>pcol.doc(id).set(e)).then(()=>{if(P[id]===e){Pp=Pp.filter(x=>x!==id);pkeep()}}).catch(()=>{if(!$('week').hidden)$('wsaved').textContent='Saved on this device. It will sync when the connection is back.'})}
 function pput(id,patch){P={...P,[id]:{...P[id],...patch,saved:Date.now()}};if(!Pp.includes(id))Pp.push(id);pkeep();ppush(id);grow()}
 function plisten(db,uid){pcol=db.collection('data/users/'+uid+'/lists/path');pcol.limit(1000).onSnapshot(s=>{const R={};s.docs.forEach(d=>R[d.id]=d.data());
-  if(s.metadata.fromCache)return;Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();if(first)[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
+  if(s.metadata.fromCache)return;if(LS.get('sync-merge-path',false)){for(const id in R)if(P[id]){if(id.startsWith('morning-'))P[id]=joinText(P[id],R[id]);else if(id.startsWith('month-')&&P[id].done&&R[id].done)P[id]={...P[id],done:[...new Set([...P[id].done,...R[id].done])],saved:Date.now()}}LS.set('sync-merge-path',null)}Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
 const morn=id=>P['morning-'+id], grow=()=>{E.count=total()+Object.entries(P).filter(([k,v])=>k.startsWith('morning-')||v.went).length};
 const DV=DIVES.split('\n').map(l=>l.split(' | '));
 // weeks run Monday to Sunday; week 0 is the short one, 1 to 3 January
@@ -421,14 +428,22 @@ $('melt').onclick=()=>{const t=$('mtext').value.trim();if(!t){$('mnote').hidden=
 $('paper').onclick=()=>{const m=morn(mid);finishMorn(m?.text?{...m}:{words:0,text:'',how:'paper'},'On paper is the best way. It counts.')};
 $('mclose').onclick=()=>{shutMorn();say('No rush. Your draft is waiting on this device.')};
 
-/* ---------- backups (file version only) ---------- */
+/* ---------- account ---------- */
+const paintAcc=()=>{const on=Sync.on();$('acc').hidden=!Sync.set;$('aform').hidden=on;$('aon').hidden=!on;$('atitle').textContent=on?'Signed in as '+Sync.email():'One journal on every device';if(!on)$('aemail').value||=Sync.email();
+ $('bnote').textContent=on?'Your pages sync between your devices. A backup in iCloud Drive now and then is still a good idea.':'Your writing is only on this device. Save a backup to iCloud Drive now and then.'};
+Sync.watch(t=>{$('astat').textContent=t||(Sync.on()?'Syncing...':'Sign in with the same account on your Mac and iPhone.')});paintAcc();
+const enterAcc=async make=>{$('ain').disabled=$('anew').disabled=true;$('astat').textContent='Opening your journal...';try{await Sync.enter($('aemail').value,$('apass').value,make);$('astat').textContent='You\'re in. Opening your journal...';setTimeout(()=>location.reload(),600)}catch(e){$('astat').textContent=/invalid login/i.test(e.message)?'That email and password don\'t match.':e.message;$('ain').disabled=$('anew').disabled=false}};
+$('aform').onsubmit=e=>{e.preventDefault();enterAcc(false)};$('anew').onclick=()=>enterAcc(true);$('anow').onclick=()=>{$('astat').textContent='Syncing...';Sync.now()};
+$('aout').onclick=()=>{if($('aout').textContent==='Sign out'){$('aout').textContent='Sign out? Pages stay here';return}Sync.leave();location.reload()};
+
+/* ---------- backups ---------- */
 $('bsave').onclick=async()=>{const name=`journal-backup-${DAYS[now].id}.json`,f=new File([JSON.stringify({app:'pages-from-the-deep',entries:store,path:P})],name,{type:'application/json'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('bnote').textContent='Choose Save to Files to keep it in iCloud Drive.';return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('bnote').textContent='Backup saved to your Downloads folder.'};
 $('myname').value=NAME;$('myname').onchange=()=>{try{localStorage.setItem('journal-name',$('myname').value.trim());$('bnote').textContent='Saved. You\'ll see it next time the app opens.'}catch{}};
 navigator.storage?.persist?.();
 $('bload').onclick=()=>$('bfile').click();
-$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pages-from-the-deep')throw 0;let n=0;const mix=(a,b)=>{const o={...a};for(const k in b||{})if(b[k]&&typeof b[k]==='object'&&(!o[k]||(o[k].saved||0)<(b[k].saved||0))){o[k]=b[k];n++}return o};store=mix(store,d.entries);P=mix(P,d.path);keep();pkeep();paintDay();paintYear();$('bnote').textContent=n?`Restored ${n} ${n===1?'page':'pages'}.`:'Everything in that backup was already here.'}catch{$('bnote').textContent='That file isn\'t a backup from this journal.'}};
+$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pages-from-the-deep')throw 0;let n=0;const mix=(a,b)=>{const o={...a};for(const k in b||{})if(b[k]&&typeof b[k]==='object'&&(!o[k]||(o[k].saved||0)<(b[k].saved||0))){o[k]=b[k];n++}return o};store=mix(store,d.entries);P=mix(P,d.path);pending=Object.keys(store);Pp=Object.keys(P);keep();pkeep();pending.forEach(push);Pp.forEach(ppush);paintDay();paintYear();$('bnote').textContent=n?`Restored ${n} ${n===1?'page':'pages'}.`:'Everything in that backup was already here.'}catch{$('bnote').textContent='That file isn\'t a backup from this journal.'}};
 
 /* ---------- heavy day ---------- */
 let hq=0,hT;const heavyQ=()=>$('hp').textContent=lines(HEAVY)[hq++%8];

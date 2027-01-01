@@ -15,7 +15,8 @@ self.addEventListener('message', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !request.url.startsWith('http')) return;
+  // only look after this app's own files, never the journal database
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });

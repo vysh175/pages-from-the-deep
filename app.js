@@ -4,7 +4,7 @@ if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js');
       const ready = await navigator.serviceWorker.ready;
-      const used = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith('http'));
+      const used = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith(location.origin));
       ready.active.postMessage({ type: 'save', urls: [location.href.split('#')[0], ...new Set(used)] });
     } catch (error) { console.warn('Offline mode is not on:', error); }
   });
