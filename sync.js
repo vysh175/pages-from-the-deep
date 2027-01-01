@@ -113,5 +113,6 @@ const Sync = (() => {
   }
   return { set: !!(base && apikey), on, enter, email: () => session?.email || '', expired: () => !!session?.expired,
     leave() { ask('/auth/v1/logout', {}).catch(() => {}); session = null; write('journal-session', null); },
+    async peek(id) { await pull(); return pages.get(id); },
     watch(fn) { onStatus = fn; fn(status); }, now: pull };
 })();

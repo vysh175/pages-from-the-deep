@@ -136,7 +136,7 @@ header div{display:flex;gap:8px}
   <header><h2>The dive of 2027</h2><button id="yclose">Close</button></header>
   <div class="band" id="sum"><h3 id="count"></h3><p id="growth"></p><div id="mix"></div><div id="mixkey"></div><div class="row" style="margin:0"><button id="copy">Copy my whole journal</button><button id="bsave">Save a backup</button><button id="bload">Restore a backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div><label for="myname" style="display:grid;gap:6px;max-width:320px">What should the animals call you?<input id="myname" autocomplete="given-name" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px"></label><p id="bnote" role="status"></p>
   <section id="acc"><h4 id="atitle">One journal on every device</h4><p id="astat" role="status"></p>
-  <form id="aform"><label>Email<input id="aemail" type="email" autocomplete="username" required></label><label>Password<input id="apass" type="password" autocomplete="current-password" minlength="12" required></label><div class="row" style="margin:0"><button id="ain" type="submit">Sign in</button><button id="anew" type="button">Create my account</button></div><p>Use at least 12 characters and save it in your Passwords app. Nobody can reset it, because nobody else can unlock your pages.</p></form>
+  
   <div class="row" style="margin:0" id="aon"><button id="anow">Sync now</button><button id="aout">Sign out</button></div></section></div>
   <div id="bands"></div>
 </section>
@@ -256,6 +256,28 @@ header div{display:flex;gap:8px}
 @media(min-width:900px){#sheet,#morn{top:24px;right:24px}}
 </style>
 <style>#acc{display:grid;gap:10px;max-width:420px;background:#d6efe9;border-radius:22px;padding:18px}#acc h4{font:400 21px/1.2 "Young Serif",Georgia,serif;margin:0}#acc form{display:grid;gap:10px;margin:0}#acc label{display:grid;gap:4px}#acc input{min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px;width:100%}#acc form p{font-size:14px}#acc button:disabled{opacity:.5}</style>
+<style>
+.watching #scrim{display:none}
+#gate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(#04222d33,#04222d99)}
+#gate form{width:100%;max-width:400px;margin:0;display:grid;gap:14px;background:#effaf7;color:#08303a;color-scheme:light;border-radius:30px;padding:26px 22px 20px;box-shadow:0 20px 60px #0006}
+#gate img{width:72px;height:72px;border-radius:18px;margin:-60px auto 0;box-shadow:0 8px 24px #0005}
+#gate h2{font-size:30px;text-align:center}#gate p{font-size:15px;line-height:1.45}#gate .mid{text-align:center}
+#gate label{display:grid;gap:5px;font-weight:600;font-size:15px}
+#gate input{width:100%;min-height:50px;border:2px solid #b9dcd6;border-radius:16px;padding:0 14px;background:#fff;color:#08303a;font-size:17px}#gate input:focus{outline:0;border-color:#1d6273}
+#gate .pw{position:relative;display:block}#gate .pw input{padding-right:74px}#gate .pw button{position:absolute;right:4px;top:3px;min-height:44px;padding:0 12px;background:none;color:#1d6273;font-weight:600;font-size:15px}
+#gate .go{min-height:52px;font-size:17px}#gate .go:disabled{opacity:.6}#gate .link{background:none;color:#1d6273;text-decoration:underline;text-underline-offset:3px}
+#gmsg{background:#ffe3dc;color:#6b1f12;border-radius:14px;padding:10px 14px}#gmsg.ok{background:#d6efe9;color:#08303a}#gmsg:empty{display:none}
+@media(min-width:640px) and (max-height:520px){#gate form{gap:8px;padding:14px 20px}#gate img{display:none}#gate h2{font-size:22px}#gate input{min-height:44px}}
+</style>
+<section id="gate" role="dialog" aria-label="Sign in" hidden><form id="gform">
+  <img src="icon-192.png" alt=""><div class="mid"><h2 id="gt">Welcome back</h2><p id="gs">Sign in to open your journal.</p></div>
+  <label id="gnamel" hidden>What should the animals call you?<input id="gname" autocomplete="given-name" maxlength="40"></label>
+  <label>Email<input id="gemail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></label>
+  <label for="gpass">Password<span class="pw"><input id="gpass" type="password" autocomplete="current-password" required><button type="button" id="geye" aria-label="Show password">Show</button></span></label>
+  <p id="ghint" hidden>Use 12 characters or more. Save it in your Passwords app, because nobody can reset it for you.</p>
+  <p id="gmsg" role="alert"></p>
+  <button class="go" id="gin">Sign in</button><button type="button" class="link" id="gswap">New here? Create an account</button><button type="button" class="link" id="glocal" hidden>Open the pages saved on this device</button>
+</form></section>
 <script src="sync-config.js"></script>
 <script src="sync.js"></script>
 <script src="prompts.js"></script>
@@ -386,7 +408,7 @@ const pkeep=()=>{LS.set('sea-path',P);LS.set('sea-path-pending',Pp)};
 function ppush(id){const e=P[id];if(!pcol||!psync||!e)return;pchain=pchain.then(()=>pcol.doc(id).set(e)).then(()=>{if(P[id]===e){Pp=Pp.filter(x=>x!==id);pkeep()}}).catch(()=>{if(!$('week').hidden)$('wsaved').textContent='Saved on this device. It will sync when the connection is back.'})}
 function pput(id,patch){P={...P,[id]:{...P[id],...patch,saved:Date.now()}};if(!Pp.includes(id))Pp.push(id);pkeep();ppush(id);grow()}
 function plisten(db,uid){pcol=db.collection('data/users/'+uid+'/lists/path');pcol.limit(1000).onSnapshot(s=>{const R={};s.docs.forEach(d=>R[d.id]=d.data());
-  if(s.metadata.fromCache)return;if(LS.get('sync-merge-path',false)){for(const id in R)if(P[id]){if(id.startsWith('morning-'))P[id]=joinText(P[id],R[id]);else if(id.startsWith('month-')&&P[id].done&&R[id].done)P[id]={...P[id],done:[...new Set([...P[id].done,...R[id].done])],saved:Date.now()}}LS.set('sync-merge-path',null)}Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
+  if(s.metadata.fromCache)return;if(LS.get('sync-merge-path',false)){for(const id in R)if(P[id]){if(id.startsWith('morning-'))P[id]=joinText(P[id],R[id]);else if(id.startsWith('month-')&&P[id].done&&R[id].done)P[id]={...P[id],done:[...new Set([...P[id].done,...R[id].done])],saved:Date.now()}}LS.set('sync-merge-path',null)}Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();if(P.profile?.name)try{localStorage.setItem('journal-name',P.profile.name)}catch{}[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
 const morn=id=>P['morning-'+id], grow=()=>{E.count=total()+Object.entries(P).filter(([k,v])=>k.startsWith('morning-')||v.went).length};
 const DV=DIVES.split('\n').map(l=>l.split(' | '));
 // weeks run Monday to Sunday; week 0 is the short one, 1 to 3 January
@@ -429,18 +451,35 @@ $('paper').onclick=()=>{const m=morn(mid);finishMorn(m?.text?{...m}:{words:0,tex
 $('mclose').onclick=()=>{shutMorn();say('No rush. Your draft is waiting on this device.')};
 
 /* ---------- account ---------- */
-const paintAcc=()=>{const on=Sync.on();$('acc').hidden=!Sync.set;$('aform').hidden=on;$('aon').hidden=!on;$('atitle').textContent=on?'Signed in as '+Sync.email():'One journal on every device';if(!on)$('aemail').value||=Sync.email();
+const paintAcc=()=>{const on=Sync.on();$('acc').hidden=!Sync.set;$('aon').hidden=!on;$('atitle').textContent=on?'Signed in as '+Sync.email():'Not signed in';
  $('bnote').textContent=on?'Your pages sync between your devices. A backup in iCloud Drive now and then is still a good idea.':'Your writing is only on this device. Save a backup to iCloud Drive now and then.'};
-Sync.watch(t=>{$('astat').textContent=t||(Sync.on()?'Syncing...':'Sign in with the same account on your Mac and iPhone.')});paintAcc();
-const enterAcc=async make=>{$('ain').disabled=$('anew').disabled=true;$('astat').textContent='Opening your journal...';try{await Sync.enter($('aemail').value,$('apass').value,make);$('astat').textContent='You\'re in. Opening your journal...';setTimeout(()=>location.reload(),600)}catch(e){$('astat').textContent=/invalid login/i.test(e.message)?'That email and password don\'t match.':e.message;$('ain').disabled=$('anew').disabled=false}};
-$('aform').onsubmit=e=>{e.preventDefault();enterAcc(false)};$('anew').onclick=()=>enterAcc(true);$('anow').onclick=()=>{$('astat').textContent='Syncing...';Sync.now()};
-$('aout').onclick=()=>{if($('aout').textContent==='Sign out'){$('aout').textContent='Sign out? Pages stay here';return}Sync.leave();location.reload()};
+Sync.watch(t=>{$('astat').textContent=t||(Sync.on()?'Syncing...':'Close and reopen the app to sign in.')});paintAcc();
+$('anow').onclick=()=>{$('astat').textContent='Syncing...';Sync.now()};
+$('aout').onclick=async()=>{if($('aout').textContent==='Sign out'){$('aout').textContent='Yes, sign out';$('astat').textContent='Signing out removes your pages from this device. They stay in your account.';return}
+ $('aout').disabled=true;$('astat').textContent='Checking everything is synced...';await Sync.now();await Promise.race([Promise.all([chain,pchain]),new Promise(r=>setTimeout(r,8000))]);
+ if(pending.length||Pp.length||Object.values(drafts()).some(d=>d?.text)||LS.get('sea-morning-draft',{}).text){$('aout').disabled=false;$('aout').textContent='Sign out';$('astat').textContent='Some writing here hasn\'t synced yet, or is still a draft. Finish or sync it first, so nothing gets lost.';return}
+ Sync.leave();for(const k of['bloop-entries','bloop-pending','sea-path','sea-path-pending','bloop-drafts','sea-morning-draft','journal-name','bloop-seen','sync-merge-pages','sync-merge-path'])localStorage.removeItem(k);location.reload()};
+
+/* ---------- the welcome screen ---------- */
+let skipGate=false;try{skipGate=sessionStorage.getItem('open-local')==='1'}catch{}
+const gated=Sync.set&&!Sync.on()&&!skipGate;let making=false;
+if(gated){const msg=(t,ok)=>{$('gmsg').textContent=t;$('gmsg').classList.toggle('ok',!!ok)};
+ const face=()=>{$('gt').textContent=making?'Make your account':Sync.expired()?'Please sign in again':'Welcome back';$('gs').textContent=making?'One journal, on every device you own.':'Sign in to open your journal.';$('gnamel').hidden=$('ghint').hidden=!making;$('gin').textContent=making?'Create my account':'Sign in';$('gswap').textContent=making?'I already have an account':'New here? Create an account';$('gpass').autocomplete=making?'new-password':'current-password';msg('')};
+ $('gate').hidden=false;$('intro').hidden=true;document.body.classList.add('open');$('gemail').value=Sync.email();$('gname').value=NAME;face();
+ $('gswap').onclick=()=>{making=!making;face()};
+ $('geye').onclick=()=>{const h=$('gpass').type==='password';$('gpass').type=h?'text':'password';$('geye').textContent=h?'Hide':'Show';$('geye').setAttribute('aria-label',h?'Hide password':'Show password')};
+ $('glocal').onclick=()=>{try{sessionStorage.setItem('open-local','1')}catch{}location.reload()};
+ $('gform').onsubmit=async e=>{e.preventDefault();$('gin').disabled=true;msg(making?'Making your account...':'Opening your journal...',true);
+  try{if(making&&$('gname').value.trim()){const n=$('gname').value.trim();localStorage.setItem('journal-name',n);pput('profile',{name:n})}
+   await Sync.enter($('gemail').value,$('gpass').value,making);const me=await Sync.peek('p:profile');if(me?.name)localStorage.setItem('journal-name',me.name);msg('You\'re in.',true);setTimeout(()=>location.reload(),350)}
+  catch(x){const t=x.message||'';msg(/invalid login/i.test(t)?'That email and password don\'t match. Check both and try again.':/already registered/i.test(t)?'There\'s already an account with that email. Choose "I already have an account".':/signups? not allowed|signup.*disabled/i.test(t)?'New accounts are switched off for this journal.':/email not confirmed/i.test(t)?'Confirm your email first, using the link you were sent.':x.offline?'Can\'t reach your account right now. Check your connection and try again.':t);
+   $('gin').disabled=false;$('glocal').hidden=!((x.offline||x.code>=500)&&(Object.keys(store).length||Object.keys(P).length))}}}
 
 /* ---------- backups ---------- */
 $('bsave').onclick=async()=>{const name=`journal-backup-${DAYS[now].id}.json`,f=new File([JSON.stringify({app:'pages-from-the-deep',entries:store,path:P})],name,{type:'application/json'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('bnote').textContent='Choose Save to Files to keep it in iCloud Drive.';return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('bnote').textContent='Backup saved to your Downloads folder.'};
-$('myname').value=NAME;$('myname').onchange=()=>{try{localStorage.setItem('journal-name',$('myname').value.trim());$('bnote').textContent='Saved. You\'ll see it next time the app opens.'}catch{}};
+$('myname').value=NAME;$('myname').onchange=()=>{try{const n=$('myname').value.trim();localStorage.setItem('journal-name',n);pput('profile',{name:n});$('bnote').textContent='Saved. You\'ll see it next time the app opens.'}catch{}};
 navigator.storage?.persist?.();
 $('bload').onclick=()=>$('bfile').click();
 $('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pages-from-the-deep')throw 0;let n=0;const mix=(a,b)=>{const o={...a};for(const k in b||{})if(b[k]&&typeof b[k]==='object'&&(!o[k]||(o[k].saved||0)<(b[k].saved||0))){o[k]=b[k];n++}return o};store=mix(store,d.entries);P=mix(P,d.path);pending=Object.keys(store);Pp=Object.keys(P);keep();pkeep();pending.forEach(push);Pp.forEach(ppush);paintDay();paintYear();$('bnote').textContent=n?`Restored ${n} ${n===1?'page':'pages'}.`:'Everything in that backup was already here.'}catch{$('bnote').textContent='That file isn\'t a backup from this journal.'}};
@@ -532,7 +571,7 @@ function burst(x,y,k){if(!isFinite(x+y))return;for(let i=0;i<k&&bubs.length<90;i
 function size(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);life.width=W*d;life.height=H*d;g.setTransform(d,0,0,d,0,0);const q=SQ||Math.min(.75*d,1);sea.width=Math.round(W*q);sea.height=Math.round(H*q);gl?.viewport(0,0,sea.width,sea.height);E.W=W;E.H=H;layout();sea3?.size()}
 const SIDE=matchMedia('(min-width:900px),(min-width:640px) and (max-height:520px)'),BP={x:200,y:250,r:94};
 function layout(){const s=$('stage').getBoundingClientRect(),wide=SIDE.matches,watching=document.body.classList.contains('watching');
- floorF=watching?.1:wide?.13:Math.max(.12,1-(s.bottom-8)/H);E.box={y0:H<520?44:58,y1:H*(1-floorF)};
+ floorF=watching||gated?.1:wide?.13:Math.max(.12,1-(s.bottom-8)/H);E.box={y0:H<520?44:58,y1:H*(1-floorF)};
  if(pal.mode==='watch'){const el=mid?$('morn'):$('sheet');if(wide)E.hostAt={x:Math.max(70,el.offsetLeft*.5),y:H*.46,w:Math.min(40,el.offsetLeft*.1),z:.9,s:H<520?.8:1.1};
   else{const top=Math.max(40,el.offsetTop||148);E.hostAt={x:W/2,y:top*.47,w:Math.min(W*.2,110),z:0,s:Math.max(.3,Math.min(1,top/250))};E.box={y0:0,y1:top+10}}}
  else if(pal.mode==='breathe'){const a=document.querySelector('#heavy .in').getBoundingClientRect(),b=document.querySelector('#heavy .low').getBoundingClientRect(),end=wide?H*.94:b.top+$('heavy').scrollTop,room=end-a.bottom;
@@ -567,17 +606,18 @@ function draw(){const m=MONTHS[mi];
  if(pal.mode==='breathe'){const r=BP.r*pal.bs,x=BP.x,y=BP.y,q=g.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);q.addColorStop(0,'rgba(255,255,255,.10)');q.addColorStop(.75,'rgba(220,245,250,.06)');q.addColorStop(1,'rgba(235,252,255,.42)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;g.stroke();g.lineWidth=5;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.65)';g.beginPath();g.arc(x,y,r*.86,3.6,4.3);g.stroke()}
  for(const q of bubs){const u=g.createRadialGradient(q.x-q.r*.3,q.y-q.r*.3,q.r*.1,q.x,q.y,q.r);u.addColorStop(0,'rgba(255,255,255,.3)');u.addColorStop(.7,'rgba(210,240,248,.07)');u.addColorStop(1,'rgba(240,252,255,.6)');g.fillStyle=u;g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(q.x-q.r*.38,q.y-q.r*.4,q.r*.16,0,7);g.fill()}
  if(pearl){const k=pearl.t,z=1-(1-k)**2,x=W/2+(pal.x-W/2)*z+S(k*9)*26*(1-k),y=H*.9+(pal.y-H*.9)*z,r=13*(1-k*.45);const u=g.createRadialGradient(x,y,1,x,y,r*3.4);u.addColorStop(0,rgba(pearl.c,.8));u.addColorStop(1,rgba(pearl.c,0));g.fillStyle=u;g.fillRect(x-50,y-50,100,100);const p=g.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);p.addColorStop(0,'#fff');p.addColorStop(1,pearl.c);g.fillStyle=p;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
-function draw1(){if(still&&begun){sync();if(sea3){for(let i=0;i<40;i++)sea3.update(.05);follow()}draw()}}
+function draw1(){if(still&&(begun||gated)){sync();if(sea3){for(let i=0;i<40;i++)sea3.update(.05);follow()}draw()}}
 let last=0,slow=.016,lite=false;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1e3||0);last=t;if(document.hidden||!$('year').hidden||!$('week').hidden)return;step(dt);draw();if(sea3&&!lite){slow+=(dt-slow)*.03;if(T>14&&slow>.036){lite=true;sea3.lite();SQ=.5;size();draw()}}}
 
 /* ---------- opening ---------- */
 const dark=NIGHT>.9;
-function enter(){if(begun)return;begun=true;document.body.classList.add('open');$('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,still?0:900);$('home').classList.remove('away');greetT=11;sea3?.enter();layout();say(greeting());sayLeft=10;
+function enter(){if(begun||gated)return;begun=true;document.body.classList.add('open');$('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,still?0:900);$('home').classList.remove('away');greetT=11;sea3?.enter();layout();say(greeting());sayLeft=10;
  if(diveLen&&diveT<diveLen*.72){cam=0;diveLen=0}}
 function start(s){size();
  if(s&&s.sel!=null&&DAYS[s.sel]){sel=s.sel;mi=DAYS[sel].mi}paintDay();
  $('hello').textContent=now===0?'Happy New Year'+HI:`Good ${part()==='night'?'evening':part()}${HI}`;
  $('sub').textContent=`Day ${now+1} of 365. ${nice(DAYS[now])}.`;$('intro').style.color=dark?'#fff':'#08303a';
+ if(gated){E.watching=true;document.body.classList.add('watching');$('hint').hidden=true;layout();dive(1);cam=0;diveLen=0;if(still){T=3;draw1()}else requestAnimationFrame(loop);return}
  if(still||s?.begun){enter();if(s?.sheet){openSheet();if(s.text)$('text').value=s.text}if(still){T=3;draw()}}
  else{const first=LS.get('bloop-seen','')!==DAYS[now].id;LS.set('bloop-seen',DAYS[now].id);
   dive(1);cam=cam0;diveLen=0;const hold=first?3000:1400,len=first?5.4:3;
