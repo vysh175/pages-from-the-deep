@@ -1,0 +1,13 @@
+# Pages from the deep
+
+A daily journal set in a living 3D ocean. It installs on iPhone and Mac, works offline, and keeps everything you write on your own device.
+
+Built with Claude. The 3D animals use [three.js](https://threejs.org) (MIT licence). Fonts: Young Serif and Figtree (SIL Open Font License).
+
+| File | What it does |
+| --- | --- |
+| `index.html` | The page itself: layout, style and behaviour |
+| `prompts.js`, `path.js` | The words: daily prompts, chapters and weekly outings |
+| `creatures.js`, `sound.js` | The animals, the reef and the ocean sound |
+| `manifest.webmanifest` | The app's name, icon and colours |
+| `sw.js`, `app.js` | Makes it work offline |
