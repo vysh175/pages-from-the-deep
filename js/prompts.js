@@ -1,9 +1,10 @@
+// Words in double square brackets change with the reader's choice: [[neutral|she|he]].
 // Every prompt for 2027. Each month holds its non-Sunday prompts in date order, one per line.
 // SUNDAYS holds 52 gentler ones, 3 January to 26 December.
 // top/deep/glow are the water colours, line is the height of the surface, m is depth in metres.
 const MONTHS = [
 {name:'The Surface', about:'Arriving as you are', m:2, top:'#3fa3b0', deep:'#0a4459', glow:'#ffe3a8', line:.93, scene:['fish'],
-p:`It's the first page. Describe the person holding the pen today: what she's carrying, what she's proud of, what she's tired of.
+p:`It's the first page. [[Describe yourself as you pick up the pen today: what you're carrying, what you're proud of, what you're tired of.|Describe the person holding the pen today: what she's carrying, what she's proud of, what she's tired of.|Describe the person holding the pen today: what he's carrying, what he's proud of, what he's tired of.]]
 What did 2026 teach you that you never asked to learn?
 What does "showing up" look like on a day when you have only 20% to give?
 Name three things you do that nobody claps for. Clap for them here.
@@ -25,7 +26,7 @@ What do you need more of that costs nothing?
 If you trusted that you had enough time, what would you do slower?
 Which five words would you choose for yourself? Which one is hardest to believe, and why?
 What's a small promise you could keep to yourself today, so small it's almost silly?
-Who do you become when you're hungry, tired or rushed? What does she need from you?
+Who do you become when you're hungry, tired or rushed? What does [[that version of you|she|he]] need from you?
 What is one thing you'd like to stop apologising for?
 Look around the room you're in. What does it say about the life you're living right now?
 One month nearly done. What did you notice about yourself that you couldn't have seen on the 1st?`,
@@ -126,14 +127,14 @@ What does "home" mean to you now? Is it a place, a person, a smell, a language?
 What did you believe about money before you ever earned any?
 What role did you play in your family: the helper, the clever one, the peacemaker, the funny one? Who would you be without it?
 Describe a tradition you want to keep. Describe one that can end with you.
-What did your younger self need to hear on her hardest day? Say it to her now.
+What did your younger self need to hear on [[the hardest day|her hardest day|his hardest day]]? Say it [[now|to her now|to him now]].
 Which of your strengths grew out of something that was difficult?
 What's one belief about success you inherited? Does it still fit?
 In which language do you dream, swear, pray or count? What does each one let you feel?
 Who in your life saw you clearly when you were small? What did they see?
 What did anger look like in your home? What does it look like in you?
 What is a story you tell about yourself that started with somebody else?
-Think of a woman whose life made yours possible. What would you ask her?
+Think of [[someone|a woman]] whose life made yours possible. What would you ask[[| her]]?
 What did you have to grow up too quickly about?
 What did you get to be wonderfully childish about?
 If you could hand one thing down to someone who comes after you, what would it be?
@@ -147,7 +148,7 @@ Cook or eat something that tastes like home.
 Listen to a song your family played.
 Ask an older person for a story.
 Say thank you to someone who taught you something.
-Look at an old photo and say something kind to the girl in it.
+Look at an old photo and say something kind to the [[child|girl|boy]] in it.
 Use a word from your first language today.
 Break one small rule that no longer makes sense.
 Share a memory with somebody new.
@@ -217,7 +218,7 @@ Notice one thing you did on autopilot today. Would you choose it if you were awa
 Halfway soon. What has the first half of the year shown you about what you want?
 What's something you used to find hard that you now do without thinking?
 If you changed just one pattern by December, which one would move everything else?
-You're halfway through the year. Write to the you of 1 January and tell her what she got right.`,
+You're halfway through the year. Write to the you of 1 January and [[say what you|tell her what she|tell him what he]] got right.`,
 a:`Pause for one breath before you say yes.
 Do the task you've been dodging for just five minutes.
 Ask "what else could this mean?" once today.
@@ -443,11 +444,11 @@ What's one thing you'd do differently, said without blame?
 What are you still unsure about? Can you let it come with you into next year?
 What's the best gift you gave yourself this year?
 It's Christmas Day. Who or what are you holding close, near or far? Describe this day so you can come back to it.
-Read one entry from January. What would you like to say back to her?
+Read one entry from January. What would you like to say back[[| to her| to him]]?
 What do you want to carry into 2028, and what stays here in the water?
 What did "the year of showing up" turn out to mean?
 Describe yourself again in five words. Compare them with January's.
-It's the last page. Write to the woman who opened the first one. Tell her who she turned into, one day at a time.`,
+It's the last page. Write to the [[you|woman|man]] who opened the first one. [[Say who you|Tell her who she|Tell him who he]] turned into, one day at a time.`,
 a:`Write a card or a message with one real sentence in it.
 Leave some space in the day unplanned.
 Give something that isn't a thing.

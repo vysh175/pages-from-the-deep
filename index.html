@@ -136,7 +136,7 @@ header div{display:flex;gap:8px}
 </style>
 <section id="year" role="dialog" aria-label="The year" hidden>
   <header><h2>The dive of 2027</h2><button id="yclose">Close</button></header>
-  <div class="band" id="sum"><h3 id="count"></h3><p id="growth"></p><div id="mix"></div><div id="mixkey"></div><div class="row" style="margin:0"><button id="copy">Copy my whole journal</button><button id="bsave">Save a backup</button><button id="bload">Restore a backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div><label for="myname" style="display:grid;gap:6px;max-width:320px">What should the animals call you?<input id="myname" autocomplete="given-name" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px"></label><p id="bnote" role="status"></p>
+  <div class="band" id="sum"><h3 id="count"></h3><p id="growth"></p><div id="mix"></div><div id="mixkey"></div><div class="row" style="margin:0"><button id="copy">Copy my whole journal</button><button id="bsave">Save a backup</button><button id="bload">Restore a backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div><label for="myname" style="display:grid;gap:6px;max-width:320px">What should the animals call you?<input id="myname" autocomplete="given-name" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font-size:16px"></label><label for="voice" style="display:grid;gap:6px;max-width:320px">How prompts talk about you<select id="voice" style="min-height:44px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#08303a;font:inherit;font-size:16px"><option value="0">Neutral</option><option value="1">She</option><option value="2">He</option></select></label><p id="bnote" role="status"></p>
   <section id="acc"><h4 id="atitle">One journal on every device</h4><p id="astat" role="status"></p>
   
   <button id="ago" hidden>Sign in or create an account</button><div class="row" style="margin:0" id="aon"><button id="anow">Sync now</button><button id="aout">Sign out</button></div></section></div>
@@ -297,6 +297,8 @@ const MN=['January','February','March','April','May','June','July','August','Sep
 const MOODS=[['Stormy','#9aa6f0','M2 14Q7-4 12 12T22 12T32 12T38 4'],['Choppy','#7cc8f2','M2 14L9 6L16 15L23 6L30 15L38 7'],['Drifting','#8fe0cf','M2 11Q8 5 14 11T26 11T38 11'],['Calm','#ffe08a','M2 11Q20 8 38 11'],['Sparkling','#ffab9b','M2 15Q11 9 20 15T38 15M20 0V7M10 3L12 8M30 3L28 8']];
 
 /* ---------- the calendar ---------- */
+const VOICE=+(LS.get('journal-voice',0))||0,V=t=>t.replace(/\[\[(.*?)\]\]/g,(_,x)=>{const p=x.split('|');return p[VOICE]??p[0]});
+MONTHS.forEach(m=>m.p=V(m.p));MONTHS.forEach(m=>m.a=V(m.a));CHAPTERS.forEach(c=>{c.essay=V(c.essay);c.tasks=V(c.tasks)});
 const DAYS=[];{const sun=lines(SUNDAYS);let s=0;
 MONTHS.forEach((m,mi)=>{const ps=lines(m.p),as=lines(m.a);let k=0;const n=new Date(2027,mi+1,0).getDate();
  for(let d=1;d<=n;d++){const w=new Date(2027,mi,d).getDay();
@@ -410,7 +412,7 @@ const pkeep=()=>{LS.set('sea-path',P);LS.set('sea-path-pending',Pp)};
 function ppush(id){const e=P[id];if(!pcol||!psync||!e)return;pchain=pchain.then(()=>pcol.doc(id).set(e)).then(()=>{if(P[id]===e){Pp=Pp.filter(x=>x!==id);pkeep()}}).catch(()=>{if(!$('week').hidden)$('wsaved').textContent='Saved on this device. It will sync when the connection is back.'})}
 function pput(id,patch){P={...P,[id]:{...P[id],...patch,saved:Date.now()}};if(!Pp.includes(id))Pp.push(id);pkeep();ppush(id);grow()}
 function plisten(db,uid){pcol=db.collection('data/users/'+uid+'/lists/path');pcol.limit(1000).onSnapshot(s=>{const R={};s.docs.forEach(d=>R[d.id]=d.data());
-  if(s.metadata.fromCache)return;if(LS.get('sync-merge-path',false)){for(const id in R)if(P[id]){if(id.startsWith('morning-'))P[id]=joinText(P[id],R[id]);else if(id.startsWith('month-')&&P[id].done&&R[id].done)P[id]={...P[id],done:[...new Set([...P[id].done,...R[id].done])],saved:Date.now()}}LS.set('sync-merge-path',null)}Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();if(P.profile?.name)try{localStorage.setItem('journal-name',P.profile.name)}catch{}[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
+  if(s.metadata.fromCache)return;if(LS.get('sync-merge-path',false)){for(const id in R)if(P[id]){if(id.startsWith('morning-'))P[id]=joinText(P[id],R[id]);else if(id.startsWith('month-')&&P[id].done&&R[id].done)P[id]={...P[id],done:[...new Set([...P[id].done,...R[id].done])],saved:Date.now()}}LS.set('sync-merge-path',null)}Pp=Pp.filter(id=>P[id]&&(!R[id]||(R[id].saved||0)<P[id].saved));const next={...R};Pp.forEach(id=>next[id]=P[id]);P=next;const first=!psync;psync=true;pkeep();if(P.profile?.voice!=null)LS.set('journal-voice',P.profile.voice);if(P.profile?.name)try{localStorage.setItem('journal-name',P.profile.name)}catch{}[...Pp].forEach(ppush);grow();if(!$('week').hidden&&!$('week').contains(document.activeElement))paintWeek()},()=>{pcol=null})}
 const morn=id=>P['morning-'+id], grow=()=>{E.count=total()+Object.entries(P).filter(([k,v])=>k.startsWith('morning-')||v.went).length};
 const DV=DIVES.split('\n').map(l=>l.split(' | '));
 // weeks run Monday to Sunday; week 0 is the short one, 1 to 3 January
@@ -461,7 +463,7 @@ $('anow').onclick=()=>{$('astat').textContent='Syncing...';Sync.now()};
 $('aout').onclick=async()=>{if($('aout').textContent==='Sign out'){$('aout').textContent='Yes, sign out';$('astat').textContent='Signing out removes your pages from this device. They stay in your account.';return}
  $('aout').disabled=true;$('astat').textContent='Checking everything is synced...';await Sync.now();await Promise.race([Promise.all([chain,pchain]),new Promise(r=>setTimeout(r,8000))]);
  if(pending.length||Pp.length||Object.values(drafts()).some(d=>d?.text)||LS.get('sea-morning-draft',{}).text){$('aout').disabled=false;$('aout').textContent='Sign out';$('astat').textContent='Some writing here hasn\'t synced yet, or is still a draft. Finish or sync it first, so nothing gets lost.';return}
- Sync.leave();for(const k of['bloop-entries','bloop-pending','sea-path','sea-path-pending','bloop-drafts','sea-morning-draft','journal-name','bloop-seen','sync-merge-pages','sync-merge-path'])localStorage.removeItem(k);location.reload()};
+ Sync.leave();for(const k of['bloop-entries','bloop-pending','sea-path','sea-path-pending','bloop-drafts','sea-morning-draft','journal-name','journal-voice','bloop-seen','sync-merge-pages','sync-merge-path'])localStorage.removeItem(k);location.reload()};
 
 /* ---------- the welcome screen ---------- */
 let skipGate=false;try{skipGate=sessionStorage.getItem('open-local')==='1'}catch{}
@@ -474,7 +476,7 @@ if(gated){const msg=(t,ok)=>{$('gmsg').textContent=t;$('gmsg').classList.toggle(
  $('glocal').onclick=()=>{try{sessionStorage.setItem('open-local','1')}catch{}location.reload()};
  $('gform').onsubmit=async e=>{e.preventDefault();$('gin').disabled=true;msg(making?'Making your account...':'Opening your journal...',true);
   try{if(making&&$('gname').value.trim()){const n=$('gname').value.trim();localStorage.setItem('journal-name',n);pput('profile',{name:n})}
-   await Sync.enter($('gemail').value,$('gpass').value,making);const me=await Sync.peek('p:profile');if(me?.name)localStorage.setItem('journal-name',me.name);msg('You\'re in.',true);setTimeout(()=>location.reload(),350)}
+   await Sync.enter($('gemail').value,$('gpass').value,making);const me=await Sync.peek('p:profile');if(me?.voice!=null)LS.set('journal-voice',me.voice);if(me?.name)localStorage.setItem('journal-name',me.name);msg('You\'re in.',true);setTimeout(()=>location.reload(),350)}
   catch(x){const t=x.message||'';msg(/invalid login/i.test(t)?'That email and password don\'t match. Check both and try again.':/already registered/i.test(t)?'There\'s already an account with that email. Choose "I already have an account".':/signups? not allowed|signup.*disabled/i.test(t)?'New accounts are switched off for this journal.':/email not confirmed/i.test(t)?'Confirm your email first, using the link you were sent.':x.offline?'Can\'t reach your account right now. Check your connection and try again.':t);
    $('gin').disabled=false;if((x.offline||x.code>=500)&&(Object.keys(store).length||Object.keys(P).length))$('glocal').textContent='Open the pages saved on this device'}}}
 
@@ -482,6 +484,7 @@ if(gated){const msg=(t,ok)=>{$('gmsg').textContent=t;$('gmsg').classList.toggle(
 $('bsave').onclick=async()=>{const name=`journal-backup-${DAYS[now].id}.json`,f=new File([JSON.stringify({app:'pages-from-the-deep',entries:store,path:P})],name,{type:'application/json'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('bnote').textContent='Choose Save to Files to keep it in iCloud Drive.';return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('bnote').textContent='Backup saved to your Downloads folder.'};
+$('voice').value=VOICE;$('voice').onchange=()=>{const v=+$('voice').value;LS.set('journal-voice',v);pput('profile',{voice:v});$('bnote').textContent='Saved. Updating your prompts...';setTimeout(()=>location.reload(),1200)};
 $('myname').value=NAME;$('myname').onchange=()=>{try{const n=$('myname').value.trim();localStorage.setItem('journal-name',n);pput('profile',{name:n});$('bnote').textContent='Saved. You\'ll see it next time the app opens.'}catch{}};
 navigator.storage?.persist?.();
 $('bload').onclick=()=>$('bfile').click();

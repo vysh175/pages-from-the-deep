@@ -50,7 +50,7 @@ Small doesn't mean delicate. It means precise.
 The current has been very pushy today.
 I said good morning to the coral. It's thinking about it.`,
  visit:`I suppose I'll check on {f}.
-{f} looks like they need supervision.`,
+{f} looks in need of supervision.`,
  look:`Let me see your face. Yes. You'll do nicely.
 Chin up. Like this.`},
 {key:'starfish', name:'Tuck', kind:'sea star', speed:.05, size:.4, z:[.9,1.2],

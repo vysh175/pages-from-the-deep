@@ -40,11 +40,11 @@ Strong is a feeling before it's a look.`},
 {title:'Go back for what you left',
 essay:`Somewhere between being a child and being sensible, you put some things down. A colour you wore all the time. A thing you were always making. A confidence that didn't need evidence.
 You also carry a whole country of cloth, food, festivals and stories with you. In the rooms you want to get into, that isn't a footnote. It's your point of view. This month, go back and pick some of it up.`,
-tasks:`Describe your childhood bedroom in detail. What would that girl ask you to do on Saturday?
+tasks:`Describe your childhood bedroom in detail. What would that [[child|girl|boy]] ask you to do on Saturday?
 Cook one dish from home and write down the story that comes with it.
 Find one Indian textile, craft or designer you didn't know, and learn why it matters.
 Make something eight year old you would have been thrilled by.
-Ask your mum for one story you've never heard.
+Ask [[an older relative|your mum]] for one story you've never heard.
 Write half a page on what you see in fashion that other people miss.`,
 lines:`Where I'm from is part of my talent.
 I can pick up what I put down.
@@ -134,7 +134,7 @@ lines:`My work has value before it's perfect.
 I can care about the craft and the money.
 I'm allowed to ask for what it's worth.`},
 {title:'Look how far you swam',
-essay:`You started with a beginner's page and some hope. Read it back now. Not to mark it, just to meet her.
+essay:`You started with a beginner's page and some hope. Read it back now. Not to mark it, just to meet [[the you who wrote it|her|him]].
 The point was never to become a different person by December. It was to spend a year in your own company and find out that you could be trusted there. Keep what worked. Let the rest dissolve. Whatever you make next, you already know how to begin.`,
 tasks:`Open your January pages and write a reply.
 List twenty things you made, tried or finished this year. Count the wonky ones.
